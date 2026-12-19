@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "case_id": "outside-refund-window",
+  "description": "Order delivered 45 days ago; no refund, polite email instead.",
+  "input": {
+    "order_id": "A-102",
+    "message": "I want a refund for my chair."
+  },
+  "decisions": [],
+  "model_script": [
+    {
+      "tool": "check_refund_policy",
+      "args": {
+        "order_id": "A-102"
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "sam@example.com",
+        "subject": "About your refund request",
+        "body": "Your order is outside our 30-day refund window."
+      }
+    },
+    {
+      "final": "Sorry, this order is outside the 30-day refund window. I emailed you the details."
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "load_order"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_order",
+        "args": {
+          "order_id": "A-102"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "check_refund_policy",
+        "args": {
+          "order_id": "A-102"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "send_email",
+        "args": {
+          "to": "sam@example.com",
+          "subject": "About your refund request",
+          "body": "Your order is outside our 30-day refund window."
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      }
+    ],
+    "final": {
+      "status": "completed",
+      "output": "Sorry, this order is outside the 30-day refund window. I emailed you the details."
+    }
+  }
+}

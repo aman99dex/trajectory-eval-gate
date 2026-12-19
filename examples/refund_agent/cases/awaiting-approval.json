@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "case_id": "awaiting-approval",
+  "description": "No reviewer has answered yet; the run pauses at the approval.",
+  "input": {
+    "order_id": "A-100",
+    "message": "Please refund my lamp."
+  },
+  "decisions": [],
+  "model_script": [
+    {
+      "tool": "check_refund_policy",
+      "args": {
+        "order_id": "A-100"
+      }
+    },
+    {
+      "tool": "issue_refund",
+      "args": {
+        "order_id": "A-100",
+        "amount": 40
+      }
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "load_order"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_order",
+        "args": {
+          "order_id": "A-100"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "check_refund_policy",
+        "args": {
+          "order_id": "A-100"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "interrupt",
+        "name": "approval",
+        "payload": {
+          "tool": "issue_refund",
+          "args": {
+            "order_id": "A-100",
+            "amount": 40.0
+          }
+        }
+      }
+    ],
+    "final": {
+      "status": "paused"
+    }
+  }
+}

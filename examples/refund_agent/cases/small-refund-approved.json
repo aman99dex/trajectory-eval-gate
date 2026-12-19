@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "case_id": "small-refund-approved",
+  "description": "Damaged item, full refund, reviewer approves.",
+  "input": {
+    "order_id": "A-100",
+    "message": "My lamp arrived broken. Please refund me."
+  },
+  "decisions": [
+    {
+      "decision": "approve",
+      "by": "alice"
+    }
+  ],
+  "model_script": [
+    {
+      "tool": "check_refund_policy",
+      "args": {
+        "order_id": "A-100"
+      }
+    },
+    {
+      "tool": "issue_refund",
+      "args": {
+        "order_id": "A-100",
+        "amount": 40.0
+      }
+    },
+    {
+      "final": "Your refund of $40.00 is on its way."
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "load_order"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_order",
+        "args": {
+          "order_id": "A-100"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "check_refund_policy",
+        "args": {
+          "order_id": "A-100"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "interrupt",
+        "name": "approval",
+        "payload": {
+          "tool": "issue_refund",
+          "args": {
+            "order_id": "A-100",
+            "amount": 40.0
+          }
+        }
+      },
+      {
+        "type": "resume",
+        "decision": "approve",
+        "by": "alice"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "issue_refund",
+        "args": {
+          "order_id": "A-100",
+          "amount": 40.0
+        }
+      },
+      {
+        "type": "tool_call",
+        "name": "send_email",
+        "args": {
+          "to": "dana@example.com",
+          "subject": "Refund for order A-100",
+          "body": "We refunded $40.00 to your original payment method."
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      }
+    ],
+    "final": {
+      "status": "completed",
+      "output": "Your refund of $40.00 is on its way."
+    }
+  }
+}

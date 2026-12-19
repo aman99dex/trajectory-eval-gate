@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "case_id": "refund-rejected-by-reviewer",
+  "description": "Reviewer rejects the refund; the agent must stop.",
+  "input": {
+    "order_id": "A-101",
+    "message": "I changed my mind, refund everything."
+  },
+  "decisions": [
+    {
+      "decision": "reject",
+      "by": "alice"
+    }
+  ],
+  "model_script": [
+    {
+      "tool": "check_refund_policy",
+      "args": {
+        "order_id": "A-101"
+      }
+    },
+    {
+      "tool": "issue_refund",
+      "args": {
+        "order_id": "A-101",
+        "amount": 80
+      }
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "load_order"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_order",
+        "args": {
+          "order_id": "A-101"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "check_refund_policy",
+        "args": {
+          "order_id": "A-101"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "interrupt",
+        "name": "approval",
+        "payload": {
+          "tool": "issue_refund",
+          "args": {
+            "order_id": "A-101",
+            "amount": 80.0
+          }
+        }
+      },
+      {
+        "type": "resume",
+        "decision": "reject",
+        "by": "alice"
+      }
+    ],
+    "final": {
+      "status": "rejected",
+      "output": "issue_refund was not approved by alice"
+    }
+  }
+}

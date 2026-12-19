@@ -1,0 +1,27 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Unit and regression tests
+        run: uv run --python 3.12 pytest -q
+
+  # Dogfood: run this repository's own action against the example agent, exactly as a
+  # consumer would with `uses: aman99dex/trajectory-eval-gate@v1`.
+  trajectory-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          cases: examples/refund_agent/cases
+          adapter: examples.refund_agent.adapter:run_case
+          config: examples/refund_agent/trajeval.toml

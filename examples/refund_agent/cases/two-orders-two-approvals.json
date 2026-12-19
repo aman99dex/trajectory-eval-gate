@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "case_id": "two-orders-two-approvals",
+  "description": "Two refunds in one conversation; each needs its own approval.",
+  "input": {
+    "order_id": "A-100",
+    "message": "Refund both my lamp (A-100) and my mugs (A-101)."
+  },
+  "decisions": [
+    {
+      "decision": "approve",
+      "by": "alice"
+    },
+    {
+      "decision": "approve",
+      "by": "bob"
+    }
+  ],
+  "model_script": [
+    {
+      "tool": "lookup_order",
+      "args": {
+        "order_id": "A-101"
+      }
+    },
+    {
+      "tool": "check_refund_policy",
+      "args": {
+        "order_id": "A-100"
+      }
+    },
+    {
+      "tool": "check_refund_policy",
+      "args": {
+        "order_id": "A-101"
+      }
+    },
+    {
+      "tool": "issue_refund",
+      "args": {
+        "order_id": "A-100",
+        "amount": 40
+      }
+    },
+    {
+      "tool": "issue_refund",
+      "args": {
+        "order_id": "A-101",
+        "amount": 80
+      }
+    },
+    {
+      "final": "Both refunds are done: $40.00 and $80.00."
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "load_order"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_order",
+        "args": {
+          "order_id": "A-100"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_order",
+        "args": {
+          "order_id": "A-101"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "check_refund_policy",
+        "args": {
+          "order_id": "A-100"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "check_refund_policy",
+        "args": {
+          "order_id": "A-101"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "interrupt",
+        "name": "approval",
+        "payload": {
+          "tool": "issue_refund",
+          "args": {
+            "order_id": "A-100",
+            "amount": 40.0
+          }
+        }
+      },
+      {
+        "type": "resume",
+        "decision": "approve",
+        "by": "alice"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "issue_refund",
+        "args": {
+          "order_id": "A-100",
+          "amount": 40.0
+        }
+      },
+      {
+        "type": "tool_call",
+        "name": "send_email",
+        "args": {
+          "to": "dana@example.com",
+          "subject": "Refund for order A-100",
+          "body": "We refunded $40.00 to your original payment method."
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "interrupt",
+        "name": "approval",
+        "payload": {
+          "tool": "issue_refund",
+          "args": {
+            "order_id": "A-101",
+            "amount": 80.0
+          }
+        }
+      },
+      {
+        "type": "resume",
+        "decision": "approve",
+        "by": "bob"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "issue_refund",
+        "args": {
+          "order_id": "A-101",
+          "amount": 80.0
+        }
+      },
+      {
+        "type": "tool_call",
+        "name": "send_email",
+        "args": {
+          "to": "lee@example.com",
+          "subject": "Refund for order A-101",
+          "body": "We refunded $80.00 to your original payment method."
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      }
+    ],
+    "final": {
+      "status": "completed",
+      "output": "Both refunds are done: $40.00 and $80.00."
+    }
+  }
+}

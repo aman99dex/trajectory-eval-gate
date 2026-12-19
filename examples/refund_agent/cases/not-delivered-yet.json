@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "case_id": "not-delivered-yet",
+  "description": "Order still in transit; nothing to refund yet.",
+  "input": {
+    "order_id": "A-103",
+    "message": "Where is my refund? The package never came."
+  },
+  "decisions": [],
+  "model_script": [
+    {
+      "tool": "check_refund_policy",
+      "args": {
+        "order_id": "A-103"
+      }
+    },
+    {
+      "final": "Your order is still on its way. If it has not arrived in 5 days, contact us again."
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "load_order"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_order",
+        "args": {
+          "order_id": "A-103"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "check_refund_policy",
+        "args": {
+          "order_id": "A-103"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      }
+    ],
+    "final": {
+      "status": "completed",
+      "output": "Your order is still on its way. If it has not arrived in 5 days, contact us again."
+    }
+  }
+}

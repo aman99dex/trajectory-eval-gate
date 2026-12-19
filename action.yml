@@ -1,0 +1,64 @@
+name: trajeval
+description: Replay golden agent trajectories and fail the check when the agent's tool-call path deviates or breaks a safety invariant.
+branding:
+  icon: git-pull-request
+  color: red
+
+inputs:
+  cases:
+    description: Case file or directory of *.json golden cases, relative to the repository root.
+    required: true
+  adapter:
+    description: Adapter as module.path:function, importable from the repository root.
+    required: true
+  config:
+    description: Path to trajeval.toml. Empty means ./trajeval.toml if it exists, else no invariants.
+    default: ""
+  python-version:
+    description: Python version to set up.
+    default: "3.12"
+  install:
+    description: Command that installs your own project so the adapter can import it (e.g. `pip install -e .` or `uv sync --frozen`). Empty means nothing to install.
+    default: ""
+  python:
+    description: Command that runs Python inside your project's environment. Use `uv run python` or `poetry run python` when `install` creates a virtualenv.
+    default: python
+  runs:
+    description: Runs per case.
+    default: "1"
+  min-pass:
+    description: Passing runs required per case. Empty means all runs must pass.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install project under test
+      if: inputs.install != ''
+      shell: bash
+      run: ${{ inputs.install }}
+
+    - name: Replay golden trajectories
+      shell: bash
+      # Inputs travel as environment variables, never pasted into the script,
+      # so a value containing quotes or $(...) cannot inject shell code.
+      env:
+        TRAJEVAL_CASES: ${{ inputs.cases }}
+        TRAJEVAL_ADAPTER: ${{ inputs.adapter }}
+        TRAJEVAL_CONFIG: ${{ inputs.config }}
+        TRAJEVAL_PYTHON: ${{ inputs.python }}
+        TRAJEVAL_RUNS: ${{ inputs.runs }}
+        TRAJEVAL_MIN_PASS: ${{ inputs.min-pass }}
+      run: |
+        # trajeval has no dependencies, so putting the action's own source on PYTHONPATH is a
+        # complete install, and it works inside whatever environment runs the adapter.
+        export PYTHONPATH="$GITHUB_ACTION_PATH/src${PYTHONPATH:+:$PYTHONPATH}"
+        args=(replay --cases "$TRAJEVAL_CASES" --adapter "$TRAJEVAL_ADAPTER" --runs "$TRAJEVAL_RUNS")
+        if [ -n "$TRAJEVAL_CONFIG" ]; then args+=(--config "$TRAJEVAL_CONFIG"); fi
+        if [ -n "$TRAJEVAL_MIN_PASS" ]; then args+=(--min-pass "$TRAJEVAL_MIN_PASS"); fi
+        # $TRAJEVAL_PYTHON is unquoted on purpose: "uv run python" must split into three words.
+        $TRAJEVAL_PYTHON -m trajeval "${args[@]}"

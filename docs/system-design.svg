@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1460 1620" width="1460" height="1620" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>trajeval system design</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#34425a"/></marker></defs>
+<rect width="1460" height="1620" fill="#f7f9fc"/>
+<text x="40" y="38" font-size="26" font-weight="700" fill="#1b2433">trajeval: system design</text>
+<rect x="40" y="55" width="16" height="16" rx="3" fill="#fff3d1" stroke="#b98300" stroke-width="2"/>
+<text x="63" y="68" font-size="13" fill="#1b2433">Files in git</text>
+<rect x="165" y="55" width="16" height="16" rx="3" fill="#eee5ff" stroke="#7a4fc9" stroke-width="2"/>
+<text x="188" y="68" font-size="13" fill="#1b2433">Your code</text>
+<rect x="275" y="55" width="16" height="16" rx="3" fill="#e1eeff" stroke="#2f6fd0" stroke-width="2"/>
+<text x="298" y="68" font-size="13" fill="#1b2433">trajeval</text>
+<rect x="375" y="55" width="16" height="16" rx="3" fill="#d9f3ea" stroke="#1c8764" stroke-width="2"/>
+<text x="398" y="68" font-size="13" fill="#1b2433">Checks</text>
+<rect x="470" y="55" width="16" height="16" rx="3" fill="#eceff5" stroke="#5b6b82" stroke-width="2"/>
+<text x="493" y="68" font-size="13" fill="#1b2433">GitHub / human</text>
+<rect x="40" y="90" width="300" height="116" rx="10" fill="#eceff5" stroke="#5b6b82" stroke-width="2"/>
+<text x="54" y="116" font-size="17" font-weight="700" fill="#1b2433">1  Developer</text>
+<text x="54" y="138" font-size="14" fill="#1b2433">opens or updates a pull request</text>
+<text x="54" y="156" font-size="14" fill="#1b2433">(push to a branch)</text>
+<rect x="400" y="90" width="300" height="116" rx="10" fill="#eceff5" stroke="#5b6b82" stroke-width="2"/>
+<text x="414" y="116" font-size="17" font-weight="700" fill="#1b2433">2  GitHub Actions workflow</text>
+<text x="414" y="138" font-size="14" fill="#1b2433">.github/workflows/*.yml</text>
+<text x="414" y="156" font-size="14" fill="#1b2433">on: pull_request</text>
+<text x="414" y="174" font-size="14" fill="#1b2433">uses: &lt;owner&gt;/trajectory-eval-gate@v1</text>
+<rect x="760" y="90" width="300" height="116" rx="10" fill="#e1eeff" stroke="#2f6fd0" stroke-width="2"/>
+<text x="774" y="116" font-size="17" font-weight="700" fill="#1b2433">3  Composite action</text>
+<text x="774" y="138" font-size="14" fill="#1b2433">action.yml steps:</text>
+<text x="774" y="156" font-size="14" fill="#1b2433">setup-python, run `install`,</text>
+<text x="774" y="174" font-size="14" fill="#1b2433">PYTHONPATH += action src/ (no pip)</text>
+<rect x="1120" y="90" width="300" height="116" rx="10" fill="#e1eeff" stroke="#2f6fd0" stroke-width="2"/>
+<text x="1134" y="116" font-size="17" font-weight="700" fill="#1b2433">4  trajeval replay</text>
+<text x="1134" y="138" font-size="14" fill="#1b2433">python -m trajeval replay</text>
+<text x="1134" y="156" font-size="14" fill="#1b2433">--cases --adapter --config</text>
+<text x="1134" y="174" font-size="14" fill="#1b2433">--runs --min-pass</text>
+<path d="M340 148 H400" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M700 148 H760" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M1060 148 H1120" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M1270 206 V250" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1258" y="234" font-size="13" text-anchor="end" fill="#34425a" stroke="#f7f9fc" stroke-width="4" paint-order="stroke" font-style="italic">loads + validates config and every case file (exit 2 if invalid)</text>
+<rect x="40" y="250" width="1380" height="560" rx="14" fill="#ffffff" stroke="#8a97ab" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="60" y="278" font-size="16" font-weight="700" fill="#1b2433">runner.py: for each case file, N runs (default 1), fresh deep copy each run</text>
+<rect x="60" y="300" width="300" height="110" rx="10" fill="#fff3d1" stroke="#b98300" stroke-width="2"/>
+<text x="74" y="326" font-size="17" font-weight="700" fill="#1b2433">Golden case file</text>
+<text x="74" y="348" font-size="14" fill="#1b2433">cases/*.json, committed in git</text>
+<text x="74" y="366" font-size="14" fill="#1b2433">input · decisions · model_script</text>
+<text x="74" y="384" font-size="14" fill="#1b2433">expected (the golden trajectory)</text>
+<rect x="520" y="300" width="300" height="110" rx="10" fill="#eee5ff" stroke="#7a4fc9" stroke-width="2"/>
+<text x="534" y="326" font-size="17" font-weight="700" fill="#1b2433">Adapter: run_case(case)</text>
+<text x="534" y="348" font-size="14" fill="#1b2433">your function; the only code that</text>
+<text x="534" y="366" font-size="14" fill="#1b2433">knows your framework</text>
+<text x="534" y="384" font-size="14" fill="#1b2433">exception = that case fails</text>
+<rect x="1000" y="300" width="390" height="110" rx="10" fill="#eee5ff" stroke="#7a4fc9" stroke-width="2"/>
+<text x="1014" y="326" font-size="17" font-weight="700" fill="#1b2433">Agent under test</text>
+<text x="1014" y="348" font-size="14" fill="#1b2433">any framework, called by the adapter</text>
+<text x="1014" y="366" font-size="14" fill="#1b2433">fake model replays model_script</text>
+<text x="1014" y="384" font-size="14" fill="#1b2433">no live model call</text>
+<path d="M360 355 H520" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<text x="440" y="345" font-size="13" text-anchor="middle" fill="#34425a" stroke="#f7f9fc" stroke-width="4" paint-order="stroke" font-style="italic">case (deep copy)</text>
+<path d="M820 340 H1000" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<text x="910" y="314" font-size="13" text-anchor="middle" fill="#34425a" stroke="#f7f9fc" stroke-width="4" paint-order="stroke" font-style="italic">input, decisions,</text>
+<text x="910" y="329" font-size="13" text-anchor="middle" fill="#34425a" stroke="#f7f9fc" stroke-width="4" paint-order="stroke" font-style="italic">model_script</text>
+<path d="M1000 380 H820" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<text x="910" y="399" font-size="13" text-anchor="middle" fill="#34425a" stroke="#f7f9fc" stroke-width="4" paint-order="stroke" font-style="italic">steps, final, usage</text>
+<rect x="500" y="470" width="340" height="80" rx="10" fill="#e1eeff" stroke="#2f6fd0" stroke-width="2"/>
+<text x="514" y="496" font-size="17" font-weight="700" fill="#1b2433">Actual trajectory</text>
+<text x="514" y="518" font-size="14" fill="#1b2433">steps, final, usage</text>
+<text x="514" y="536" font-size="14" fill="#1b2433">validated by schema.py (strict)</text>
+<path d="M670 410 V470" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<text x="682" y="445" font-size="13" text-anchor="start" fill="#34425a" stroke="#f7f9fc" stroke-width="4" paint-order="stroke" font-style="italic">returns trajectory</text>
+<path d="M670 550 V585 H290 V620" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M670 550 V585 H1155 V620" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M150 410 V620" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<text x="158" y="520" font-size="13" text-anchor="start" fill="#34425a" stroke="#f7f9fc" stroke-width="4" paint-order="stroke" font-style="italic">expected</text>
+<rect x="60" y="620" width="460" height="150" rx="10" fill="#d9f3ea" stroke="#1c8764" stroke-width="2"/>
+<text x="74" y="646" font-size="17" font-weight="700" fill="#1b2433">Golden matcher (match.py)</text>
+<text x="74" y="668" font-size="14" fill="#1b2433">expected vs actual, step by step</text>
+<text x="74" y="686" font-size="14" fill="#1b2433">mode: strict | ordered_subset</text>
+<text x="74" y="704" font-size="14" fill="#1b2433">drops ignore_step_types / ignore_args</text>
+<text x="74" y="722" font-size="14" fill="#1b2433">final.status always compared</text>
+<text x="74" y="740" font-size="14" fill="#1b2433">reports first divergence + diff</text>
+<rect x="640" y="635" width="160" height="120" rx="10" fill="#fff3d1" stroke="#b98300" stroke-width="2"/>
+<text x="654" y="661" font-size="17" font-weight="700" fill="#1b2433">trajeval.toml</text>
+<text x="654" y="683" font-size="14" fill="#1b2433">[match] defaults</text>
+<text x="654" y="701" font-size="14" fill="#1b2433">[invariants] rules</text>
+<text x="654" y="719" font-size="14" fill="#1b2433">loaded once</text>
+<rect x="920" y="620" width="470" height="150" rx="10" fill="#d9f3ea" stroke="#1c8764" stroke-width="2"/>
+<text x="934" y="646" font-size="17" font-weight="700" fill="#1b2433">Invariants (invariants.py)</text>
+<text x="934" y="668" font-size="14" fill="#1b2433">rules from trajeval.toml, on the actual run only</text>
+<text x="934" y="686" font-size="14" fill="#1b2433">requires_approval: approved interrupt first</text>
+<text x="934" y="704" font-size="14" fill="#1b2433">forbid_tool · max_steps · max_tool_calls</text>
+<text x="934" y="722" font-size="14" fill="#1b2433">checked whether a golden exists or not</text>
+<path d="M640 695 H520" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<text x="580" y="688" font-size="13" text-anchor="middle" fill="#34425a" stroke="#f7f9fc" stroke-width="4" paint-order="stroke" font-style="italic">[match]</text>
+<path d="M800 695 H920" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<text x="860" y="688" font-size="13" text-anchor="middle" fill="#34425a" stroke="#f7f9fc" stroke-width="4" paint-order="stroke" font-style="italic">[invariants]</text>
+<path d="M290 770 V850 H560 V890" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<text x="425" y="842" font-size="13" text-anchor="middle" fill="#34425a" stroke="#f7f9fc" stroke-width="4" paint-order="stroke" font-style="italic">mismatch + diff</text>
+<path d="M1155 770 V850 H900 V890" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1028" y="842" font-size="13" text-anchor="middle" fill="#34425a" stroke="#f7f9fc" stroke-width="4" paint-order="stroke" font-style="italic">violations</text>
+<rect x="380" y="890" width="700" height="110" rx="10" fill="#e1eeff" stroke="#2f6fd0" stroke-width="2"/>
+<text x="394" y="916" font-size="17" font-weight="700" fill="#1b2433">Report (report.py)</text>
+<text x="394" y="938" font-size="14" fill="#1b2433">Markdown: stdout, optional --report file, $GITHUB_STEP_SUMMARY</text>
+<text x="394" y="956" font-size="14" fill="#1b2433">JSON: optional --json file</text>
+<text x="394" y="974" font-size="14" fill="#1b2433">::error annotation on each failing case file (GitHub Actions)</text>
+<path d="M730 1000 V1050" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="330" y="1050" width="800" height="90" rx="10" fill="#e1eeff" stroke="#2f6fd0" stroke-width="2"/>
+<text x="344" y="1076" font-size="17" font-weight="700" fill="#1b2433">Exit code (cli.py)</text>
+<text x="344" y="1098" font-size="14" fill="#1b2433">0 = all cases passed   ·   1 = a case failed (golden mismatch, invariant, adapter error)</text>
+<text x="344" y="1116" font-size="14" fill="#1b2433">2 = gate misconfigured (bad case file or config, adapter not importable)</text>
+<path d="M730 1140 V1180" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="380" y="1180" width="700" height="80" rx="10" fill="#eceff5" stroke="#5b6b82" stroke-width="2"/>
+<text x="394" y="1206" font-size="17" font-weight="700" fill="#1b2433">Required status check</text>
+<text x="394" y="1228" font-size="14" fill="#1b2433">the job's check, required in branch protection / rulesets</text>
+<text x="394" y="1246" font-size="14" fill="#1b2433">(a failing check that is not required is advice, not a gate)</text>
+<path d="M525 1260 V1300" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<text x="508" y="1285" font-size="13" text-anchor="end" fill="#34425a" stroke="#f7f9fc" stroke-width="4" paint-order="stroke" font-style="italic">exit 0</text>
+<path d="M935 1260 V1300" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<text x="952" y="1285" font-size="13" text-anchor="start" fill="#34425a" stroke="#f7f9fc" stroke-width="4" paint-order="stroke" font-style="italic">exit 1 or 2</text>
+<rect x="350" y="1300" width="350" height="80" rx="10" fill="#dcf4df" stroke="#2a8a3a" stroke-width="2"/>
+<text x="364" y="1326" font-size="17" font-weight="700" fill="#1b2433">Check passes: merge allowed</text>
+<text x="364" y="1348" font-size="14" fill="#1b2433">reviewer can read the</text>
+<text x="364" y="1366" font-size="14" fill="#1b2433">Markdown summary on the run</text>
+<rect x="760" y="1300" width="350" height="80" rx="10" fill="#fde2e2" stroke="#c0392b" stroke-width="2"/>
+<text x="774" y="1326" font-size="17" font-weight="700" fill="#1b2433">Check fails: merge blocked</text>
+<text x="774" y="1348" font-size="14" fill="#1b2433">annotations point at the</text>
+<text x="774" y="1366" font-size="14" fill="#1b2433">failing case file</text>
+<rect x="40" y="1420" width="1380" height="180" rx="14" fill="#ffffff" stroke="#8a97ab" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="60" y="1448" font-size="16" font-weight="700" fill="#1b2433">trajeval record: separate path, run locally and deliberately, never in the PR gate</text>
+<rect x="60" y="1470" width="290" height="120" rx="10" fill="#eceff5" stroke="#5b6b82" stroke-width="2"/>
+<text x="74" y="1496" font-size="17" font-weight="700" fill="#1b2433">Developer runs record</text>
+<text x="74" y="1518" font-size="14" fill="#1b2433">trajeval record</text>
+<text x="74" y="1536" font-size="14" fill="#1b2433">--cases --adapter</text>
+<text x="74" y="1554" font-size="14" fill="#1b2433">[--force]</text>
+<rect x="410" y="1470" width="290" height="110" rx="10" fill="#eee5ff" stroke="#7a4fc9" stroke-width="2"/>
+<text x="424" y="1496" font-size="17" font-weight="700" fill="#1b2433">Adapter + agent</text>
+<text x="424" y="1518" font-size="14" fill="#1b2433">the same run_case(case)</text>
+<text x="424" y="1536" font-size="14" fill="#1b2433">and fake model as replay</text>
+<rect x="760" y="1470" width="290" height="110" rx="10" fill="#e1eeff" stroke="#2f6fd0" stroke-width="2"/>
+<text x="774" y="1496" font-size="17" font-weight="700" fill="#1b2433">Write the golden</text>
+<text x="774" y="1518" font-size="14" fill="#1b2433">expected = {steps, final}</text>
+<text x="774" y="1536" font-size="14" fill="#1b2433">into the case file; skips cases</text>
+<text x="774" y="1554" font-size="14" fill="#1b2433">that already have one</text>
+<rect x="1110" y="1470" width="290" height="110" rx="10" fill="#fff3d1" stroke="#b98300" stroke-width="2"/>
+<text x="1124" y="1496" font-size="17" font-weight="700" fill="#1b2433">Review and commit</text>
+<text x="1124" y="1518" font-size="14" fill="#1b2433">the diff is read in the PR;</text>
+<text x="1124" y="1536" font-size="14" fill="#1b2433">replay then compares against</text>
+<text x="1124" y="1554" font-size="14" fill="#1b2433">this expected</text>
+<path d="M350 1540 H410" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M700 1540 H760" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M1050 1540 H1110" fill="none" stroke="#34425a" stroke-width="2" marker-end="url(#ah)"/>
+</svg>

@@ -1,0 +1,13 @@
+# trajeval config for the refund agent example.
+
+[match]
+mode = "strict"                    # same steps, same order
+ignore_step_types = ["node"]       # graph bookkeeping; tool calls and approvals are what matter
+ignore_args = ["send_email.body"]  # free text: wording may change, recipient and subject may not
+compare_final_output = false       # the customer-facing text is the model's; status is always compared
+
+[invariants]
+requires_approval = ["issue_refund"]                  # every refund needs its own approved interrupt
+forbid_tool = ["delete_order"]                        # must never be called, whatever the golden says
+max_steps = 40                                        # runaway-loop guard
+max_tool_calls = { issue_refund = 2, send_email = 3 }

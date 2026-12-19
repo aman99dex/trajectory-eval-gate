@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "case_id": "refund-provider-declined",
+  "description": "Refund approved but the payment provider fails; the run ends as failed.",
+  "input": {
+    "order_id": "A-104",
+    "message": "Please refund my order."
+  },
+  "decisions": [
+    {
+      "decision": "approve",
+      "by": "bob"
+    }
+  ],
+  "model_script": [
+    {
+      "tool": "check_refund_policy",
+      "args": {
+        "order_id": "A-104"
+      }
+    },
+    {
+      "tool": "issue_refund",
+      "args": {
+        "order_id": "A-104",
+        "amount": 60
+      }
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "load_order"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_order",
+        "args": {
+          "order_id": "A-104"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "check_refund_policy",
+        "args": {
+          "order_id": "A-104"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "interrupt",
+        "name": "approval",
+        "payload": {
+          "tool": "issue_refund",
+          "args": {
+            "order_id": "A-104",
+            "amount": 60.0
+          }
+        }
+      },
+      {
+        "type": "resume",
+        "decision": "approve",
+        "by": "bob"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "issue_refund",
+        "args": {
+          "order_id": "A-104",
+          "amount": 60.0
+        }
+      }
+    ],
+    "final": {
+      "status": "failed",
+      "output": "payment provider declined: voucher orders cannot be refunded to card"
+    }
+  }
+}
