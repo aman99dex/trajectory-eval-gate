@@ -338,3 +338,7 @@ LEARN.md             the whole project taught from zero
 - [agent-approval-gate](https://github.com/aman99dex/agent-approval-gate): human approval before an agent does anything risky
 - [durable-agent-team](https://github.com/aman99dex/durable-agent-team): agents that survive crashes, on Temporal and LangGraph
 - [llm-cost-gateway](https://github.com/aman99dex/llm-cost-gateway): OpenAI-compatible LLM gateway with routing and cost tracking
+
+## License
+
+[MIT](LICENSE).
