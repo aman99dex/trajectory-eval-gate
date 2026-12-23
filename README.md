@@ -1,3 +1,5 @@
+<img src="docs/banner.svg" width="100%" alt="Trajectory Eval Gate. The golden run looks up, approves and refunds. A pull request that skips the approval is blocked.">
+
 # trajeval: AI agent evaluation in CI that grades the agent's journey, not just its answer
 
 `trajeval` replays a folder of golden agent trajectories on every pull request and fails the
