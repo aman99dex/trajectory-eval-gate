@@ -1,4 +1,4 @@
-# trajeval: a CI gate that grades the agent's journey, not just its answer
+# trajeval: AI agent evaluation in CI that grades the agent's journey, not just its answer
 
 `trajeval` replays a folder of golden agent trajectories on every pull request and fails the
 check when the agent's tool calls, their order, their arguments or its approvals change, or
@@ -330,3 +330,9 @@ LEARN.md             the whole project taught from zero
 - [`docs/trajectory-format.md`](docs/trajectory-format.md): the contract for integrating your own agent.
 - [`docs/adr/`](docs/adr/): one short record per design decision.
 - [`LEARN.md`](LEARN.md): every concept in this repo, from analogy to code to interview question.
+
+## Related projects
+
+- [agent-approval-gate](https://github.com/aman99dex/agent-approval-gate): human approval before an agent does anything risky
+- [durable-agent-team](https://github.com/aman99dex/durable-agent-team): agents that survive crashes, on Temporal and LangGraph
+- [llm-cost-gateway](https://github.com/aman99dex/llm-cost-gateway): OpenAI-compatible LLM gateway with routing and cost tracking
